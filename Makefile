@@ -57,6 +57,7 @@ $(GOVULNCHECK):
 
 govulncheck: $(GOVULNCHECK)
 	$(GOVULNCHECK) ./...
+	cd tests/integration && $(GOVULNCHECK) ./...
 
 tidy-check:
 	$(GO) mod tidy
