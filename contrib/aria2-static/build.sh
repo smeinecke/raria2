@@ -36,6 +36,12 @@ SRC="$WORK_DIR/src"
 OSSL_ROOT="$WORK_DIR/openssl-root"
 mkdir -p "$WORK_DIR/logs" "$WORK_DIR/out"
 
+repair_workdir_ownership() {
+    docker run --rm --platform linux/amd64 \
+        -v "$WORK_DIR:/src" \
+        "$ALPINE_IMAGE" sh -c 'uid=$(stat -c %u /src 2>/dev/null || echo 0); gid=$(stat -c %g /src 2>/dev/null || echo 0); if [ "$uid" != 0 ]; then chown -R "$uid:$gid" /src 2>/dev/null || true; fi'
+}
+
 # 1. aria2 sources at the requested ref (fetch by ref handles branch/tag/SHA).
 if [ ! -d "$SRC/.git" ]; then
     git init -q "$SRC"
@@ -50,6 +56,7 @@ git -C "$SRC" fetch -q --depth 1 origin "$ARIA2_REF"
 # (gitignored) object files behind, which can link stale code after a
 # ref change
 git -C "$SRC" checkout -q -f FETCH_HEAD
+repair_workdir_ownership
 git -C "$SRC" clean -fdxq
 echo "== aria2 source: $(git -C "$SRC" rev-parse --short HEAD) ($ARIA2_REF)"
 
@@ -81,6 +88,7 @@ docker run --rm --platform linux/amd64 \
     -v "$WORK_DIR:/src" \
     -v "$OSSL_ROOT/usr/local/openssl:/usr/local/openssl:ro" \
     "$ALPINE_IMAGE" sh /scripts/container-aria2.sh
+repair_workdir_ownership
 
 # 4. Package.
 cp "$WORK_DIR/out/aria2c" "$OUT_DIR/aria2c-static-linux-amd64"
