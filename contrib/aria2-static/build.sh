@@ -10,7 +10,7 @@
 #
 # Env overrides:
 #   ARIA2_REPO    git repository (default: patched fork)
-#   ARIA2_REF     branch, tag or commit SHA (default: fix-stdin-blocking-1161)
+#   ARIA2_REF     branch, tag or commit SHA (default: 832a9d7f97ee3edc636ff38e4b3446f6b614ec58)
 #   OPENSSL_VER   OpenSSL release (default: 3.5.10)
 #   OPENSSL_SHA256 tarball digest (default: pinned for OPENSSL_VER)
 #   ALPINE_IMAGE  build container (default: alpine:3.24)
@@ -23,7 +23,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 OUT_DIR=${1:-aria2-dist}
 
 ARIA2_REPO=${ARIA2_REPO:-https://github.com/smeinecke/aria2.git}
-ARIA2_REF=${ARIA2_REF:-fix-stdin-blocking-1161}
+ARIA2_REF=${ARIA2_REF:-832a9d7f97ee3edc636ff38e4b3446f6b614ec58}
 OPENSSL_VER=${OPENSSL_VER:-3.5.10}
 ALPINE_IMAGE=${ALPINE_IMAGE:-alpine:3.24}
 WORK_DIR=${WORK_DIR:-.aria2-build}

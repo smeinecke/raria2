@@ -35,7 +35,7 @@ jobs:
       - name: Build patched static aria2c
         run: contrib/aria2-static/build.sh aria2-dist
         env:
-          ARIA2_REF: fix-stdin-blocking-1161
+          ARIA2_REF: 832a9d7f97ee3edc636ff38e4b3446f6b614ec58
 
       - name: Verify incremental stdin support
         run: contrib/aria2-static/test-streaming.sh aria2-dist/aria2c-static-linux-amd64

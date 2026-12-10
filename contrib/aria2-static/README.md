@@ -35,7 +35,7 @@ against any `aria2c` to check for the incremental-input fix.
 | Variable | Default | Purpose |
 |---|---|---|
 | `ARIA2_REPO` | `smeinecke/aria2` fork | source repository |
-| `ARIA2_REF` | `fix-stdin-blocking-1161` | branch/tag/SHA to build |
+| `ARIA2_REF` | `832a9d7f97ee3edc636ff38e4b3446f6b614ec58` | branch/tag/SHA to build; defaults to the pinned patched commit |
 | `OPENSSL_VER` | `3.5.10` | OpenSSL release |
 | `OPENSSL_SHA256` | pinned digest of the default OpenSSL release | required when overriding `OPENSSL_VER` |
 | `ALPINE_IMAGE` | `alpine:3.24` | build container |
