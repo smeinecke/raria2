@@ -7,7 +7,7 @@
 set -eu
 
 ARIA2C=${1:-aria2c}
-PORT=${PORT:-18191}
+PORT=${PORT:-0}
 HOLD=${HOLD:-8}        # seconds stdin stays open after writing the URL
 CHECK_AT=${CHECK_AT:-4} # when the file must already exist (< HOLD)
 
@@ -15,9 +15,29 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"; [ -n "${SRV_PID:-}" ] && kill "$SRV_PID" 2>/dev/null || true; [ -n "${A2_PID:-}" ] && kill "$A2_PID" 2>/dev/null || true' EXIT
 
 echo "payload" > "$TMP/f1"
-(cd "$TMP" && python3 -m http.server --bind 127.0.0.1 "$PORT" >/dev/null 2>&1) &
+cat > "$TMP/server.py" <<'PY'
+import functools
+import http.server
+import sys
+
+handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=sys.argv[1])
+server = http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[3])), handler)
+with open(sys.argv[2], "w") as port_file:
+    port_file.write(str(server.server_port))
+server.serve_forever()
+PY
+python3 "$TMP/server.py" "$TMP" "$TMP/port" "$PORT" >/dev/null 2>&1 &
 SRV_PID=$!
-sleep 1
+i=0
+while [ ! -s "$TMP/port" ] && [ "$i" -lt 5 ]; do
+    sleep 1
+    i=$((i + 1))
+done
+if [ ! -s "$TMP/port" ]; then
+    echo "FAIL: test HTTP server did not start" >&2
+    exit 1
+fi
+PORT=$(cat "$TMP/port")
 
 mkdir "$TMP/dl"
 # Feed one URL, then keep stdin open by sleeping while holding the pipe.
