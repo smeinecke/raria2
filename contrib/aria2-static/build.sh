@@ -11,8 +11,9 @@
 # Env overrides:
 #   ARIA2_REPO    git repository (default: patched fork)
 #   ARIA2_REF     branch, tag or commit SHA (default: fix-stdin-blocking-1161)
-#   OPENSSL_VER   OpenSSL release (default: 3.5.4)
-#   ALPINE_IMAGE  build container (default: alpine:3.21)
+#   OPENSSL_VER   OpenSSL release (default: 3.5.10)
+#   OPENSSL_SHA256 tarball digest (default: pinned for OPENSSL_VER)
+#   ALPINE_IMAGE  build container (default: alpine:3.24)
 #   WORK_DIR      build workspace (default: .aria2-build, cacheable)
 #
 # Requires: docker, git, sha256sum.
