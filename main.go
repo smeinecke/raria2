@@ -17,7 +17,7 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
-var version = "v0.1.3.7"
+var version = "v0.2.0"
 
 var errUserCanceled = errors.New("operation cancelled by user")
 
