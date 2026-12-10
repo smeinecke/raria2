@@ -33,6 +33,8 @@ make -j"$(nproc)" > /src/logs/openssl-make.log 2>&1 || {
     exit 1
 }
 make install_sw DESTDIR=/src/openssl-root > /src/logs/openssl-install.log 2>&1
-printf '%s:%s\n' "$OPENSSL_VER" "$ALPINE_IMAGE" > /src/openssl-root/.openssl-version
+deps_checksum=$(sha256sum /scripts/container-deps.sh)
+deps_checksum=${deps_checksum%% *}
+printf '%s:%s:%s\n' "$OPENSSL_VER" "$ALPINE_IMAGE" "$deps_checksum" > /src/openssl-root/.openssl-version
 
 ls /src/openssl-root/usr/local/openssl/lib64/libcrypto.a

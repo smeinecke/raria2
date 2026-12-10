@@ -59,7 +59,9 @@ openssl_built=""
 if [ -f "$OSSL_ROOT/.openssl-version" ]; then
     openssl_built=$(cat "$OSSL_ROOT/.openssl-version")
 fi
-openssl_build_id="$OPENSSL_VER:$ALPINE_IMAGE"
+deps_checksum=$(sha256sum "$HERE/container-deps.sh")
+deps_checksum=${deps_checksum%% *}
+openssl_build_id="$OPENSSL_VER:$ALPINE_IMAGE:$deps_checksum"
 if [ ! -f "$OSSL_ROOT/usr/local/openssl/lib64/libcrypto.a" ] || [ "$openssl_built" != "$openssl_build_id" ]; then
     echo "== building OpenSSL $OPENSSL_VER (static)"
     docker run --rm --platform linux/amd64 \
