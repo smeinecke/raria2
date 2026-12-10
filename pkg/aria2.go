@@ -347,17 +347,29 @@ func probeAria2StdinStreaming() bool {
 	cmd.Stderr = outW
 
 	lines := make(chan string, 64)
+	scanDone := make(chan struct{})
 	go func() {
+		defer close(scanDone)
 		defer close(lines)
 		defer func() { _ = outR.Close() }()
 		scanner := bufio.NewScanner(outR)
 		for scanner.Scan() {
-			lines <- scanner.Text()
+			line := scanner.Text()
+			for _, marker := range probeDispatchMarkers {
+				if strings.Contains(line, marker) {
+					select {
+					case lines <- line:
+					default:
+					}
+					break
+				}
+			}
 		}
 	}()
 
 	if err := cmd.Start(); err != nil {
 		_ = outW.Close()
+		<-scanDone
 		return false
 	}
 
@@ -366,6 +378,8 @@ func probeAria2StdinStreaming() bool {
 	if _, err := io.WriteString(stdin, "http://127.0.0.1:1/raria2-streaming-probe\n"); err != nil {
 		_ = cmd.Process.Kill()
 		_ = cmd.Wait()
+		_ = outW.Close()
+		<-scanDone
 		return false
 	}
 
@@ -401,6 +415,8 @@ loop:
 		_ = cmd.Process.Kill()
 	}
 	_ = cmd.Wait()
+	_ = outW.Close()
+	<-scanDone
 	return streaming
 }
 
