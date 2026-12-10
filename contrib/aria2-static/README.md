@@ -36,11 +36,13 @@ against any `aria2c` to check for the incremental-input fix.
 |---|---|---|
 | `ARIA2_REPO` | `smeinecke/aria2` fork | source repository |
 | `ARIA2_REF` | `fix-stdin-blocking-1161` | branch/tag/SHA to build |
-| `OPENSSL_VER` | `3.5.4` | OpenSSL release |
+| `OPENSSL_VER` | `3.5.10` | OpenSSL release |
+| `OPENSSL_SHA256` | pinned digest of the default OpenSSL release | required when overriding `OPENSSL_VER` |
+| `ALPINE_IMAGE` | `alpine:3.24` | build container |
 | `WORK_DIR` | `.aria2-build/` | workspace; `openssl-root` inside is cacheable |
 
 ## Release integration
 
 `.github/workflows/release.yml` runs `build.sh` + `test-streaming.sh`
 before GoReleaser on every `v*` tag, and the binary is attached to the
-release via `release.extra_files` in `.goreleaser.yml`.
+release via `release.extra_files` in `.goreleaser.yaml`.

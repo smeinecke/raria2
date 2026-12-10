@@ -23,8 +23,8 @@ OUT_DIR=${1:-aria2-dist}
 
 ARIA2_REPO=${ARIA2_REPO:-https://github.com/smeinecke/aria2.git}
 ARIA2_REF=${ARIA2_REF:-fix-stdin-blocking-1161}
-OPENSSL_VER=${OPENSSL_VER:-3.5.4}
-ALPINE_IMAGE=${ALPINE_IMAGE:-alpine:3.21}
+OPENSSL_VER=${OPENSSL_VER:-3.5.10}
+ALPINE_IMAGE=${ALPINE_IMAGE:-alpine:3.24}
 WORK_DIR=${WORK_DIR:-.aria2-build}
 
 mkdir -p "$OUT_DIR" "$WORK_DIR"
@@ -38,6 +38,10 @@ mkdir -p "$WORK_DIR/logs" "$WORK_DIR/out"
 # 1. aria2 sources at the requested ref (fetch by ref handles branch/tag/SHA).
 if [ ! -d "$SRC/.git" ]; then
     git init -q "$SRC"
+fi
+if git -C "$SRC" remote get-url origin >/dev/null 2>&1; then
+    git -C "$SRC" remote set-url origin "$ARIA2_REPO"
+else
     git -C "$SRC" remote add origin "$ARIA2_REPO"
 fi
 git -C "$SRC" fetch -q --depth 1 origin "$ARIA2_REF"
@@ -50,10 +54,17 @@ echo "== aria2 source: $(git -C "$SRC" rev-parse --short HEAD) ($ARIA2_REF)"
 
 # 2. OpenSSL, static, providers compiled in (no-module: a static binary
 #    cannot dlopen provider modules). Cached in WORK_DIR between builds.
-if [ ! -f "$OSSL_ROOT/usr/local/openssl/lib64/libcrypto.a" ]; then
+openssl_built=""
+if [ -f "$OSSL_ROOT/.openssl-version" ]; then
+    openssl_built=$(cat "$OSSL_ROOT/.openssl-version")
+fi
+openssl_build_id="$OPENSSL_VER:$ALPINE_IMAGE"
+if [ ! -f "$OSSL_ROOT/usr/local/openssl/lib64/libcrypto.a" ] || [ "$openssl_built" != "$openssl_build_id" ]; then
     echo "== building OpenSSL $OPENSSL_VER (static)"
-    docker run --rm \
+    docker run --rm --platform linux/amd64 \
         -e OPENSSL_VER="$OPENSSL_VER" \
+        -e OPENSSL_SHA256="${OPENSSL_SHA256:-}" \
+        -e ALPINE_IMAGE="$ALPINE_IMAGE" \
         -v "$HERE:/scripts:ro" \
         -v "$WORK_DIR:/src" \
         "$ALPINE_IMAGE" sh /scripts/container-deps.sh
@@ -62,7 +73,7 @@ fi
 # 3. aria2 static build. OpenSSL is bind-mounted at the prefix its .pc
 #    files were generated for.
 echo "== building aria2c (static)"
-docker run --rm \
+docker run --rm --platform linux/amd64 \
     -v "$HERE:/scripts:ro" \
     -v "$WORK_DIR:/src" \
     -v "$OSSL_ROOT/usr/local/openssl:/usr/local/openssl:ro" \

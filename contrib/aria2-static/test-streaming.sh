@@ -15,7 +15,7 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"; [ -n "${SRV_PID:-}" ] && kill "$SRV_PID" 2>/dev/null || true; [ -n "${A2_PID:-}" ] && kill "$A2_PID" 2>/dev/null || true' EXIT
 
 echo "payload" > "$TMP/f1"
-(cd "$TMP" && python3 -m http.server "$PORT" >/dev/null 2>&1) &
+(cd "$TMP" && python3 -m http.server --bind 127.0.0.1 "$PORT" >/dev/null 2>&1) &
 SRV_PID=$!
 sleep 1
 

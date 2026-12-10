@@ -8,6 +8,9 @@ on:
 permissions:
   contents: write
 
+env:
+  OPENSSL_VER: 3.5.10
+
 jobs:
   goreleaser:
     runs-on: ubuntu-latest
@@ -27,7 +30,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .aria2-build/openssl-root
-          key: aria2-openssl-3.5.4-alpine-3.21
+          key: "aria2-openssl-${{ env.OPENSSL_VER }}-${{ hashFiles('contrib/aria2-static/build.sh', 'contrib/aria2-static/container-deps.sh') }}"
 
       - name: Build patched static aria2c
         run: contrib/aria2-static/build.sh aria2-dist

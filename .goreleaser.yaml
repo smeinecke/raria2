@@ -35,6 +35,8 @@ release:
 
 checksum:
   name_template: checksums.txt
+  extra_files:
+    - glob: ./aria2-dist/aria2c-static-linux-amd64
 
 changelog:
   sort: asc
